@@ -1,9 +1,12 @@
 package model;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.UUID;
 
-public class Tarea {
+public class Tarea implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private UUID id;
     private TipoTarea tipo;
     private LocalDate fecha;
@@ -16,9 +19,7 @@ public class Tarea {
         this.completada = false;
     }
 
-    public Tarea(TipoTarea tipo, LocalDate fecha,
-                 String descripcion, boolean generada) {
-
+    public Tarea(TipoTarea tipo, LocalDate fecha, String descripcion, boolean generada) {
         this.id = UUID.randomUUID();
         this.tipo = tipo;
         this.fecha = fecha;
