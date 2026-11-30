@@ -61,5 +61,31 @@ public class Model {
         return nuevoCultivo;
     }
 
+    public void modificarCultivo(Cultivo cultivo) throws RepositoryException {
+        if (cultivo == null) {
+            throw new IllegalArgumentException("El cultivo no puede ser nulo.");
+        }
+        if (cultivo.getId() == null) {
+            throw new IllegalArgumentException("El cultivo debe tener un identificador.");
+        }
+        if (cultivo.getEspecie() == null || cultivo.getEspecie().trim().isEmpty()) {
+            throw new IllegalArgumentException("La especie es obligatoria.");
+        }
+        if (cultivo.getFamilia() == null) {
+            throw new IllegalArgumentException("La familia es obligatoria.");
+        }
+        if (cultivo.getBancal() == null || cultivo.getBancal().trim().isEmpty()) {
+            throw new IllegalArgumentException("El bancal es obligatorio.");
+        }
+        if (cultivo.getFechaSiembra() == null) {
+            throw new IllegalArgumentException("La fecha de siembra es obligatoria.");
+        }
+        if (cultivo.getDiasHastaCosecha() <= 0 || cultivo.getRiegoCadaDias() <= 0) {
+            throw new IllegalArgumentException("Los días hasta la cosecha y la frecuencia de riego deben ser positivos.");
+        }
+        cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
+        repositorio.modificarCultivo(cultivo);
+        guardarSiCorresponde();
+    }
 
 }
