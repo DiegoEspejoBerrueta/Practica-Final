@@ -32,5 +32,34 @@ public class Model {
         return repositorio.getTodosLosCultivos();
     }
 
+    // Metodos CRUD
+    public Cultivo agregarCultivo(Cultivo cultivo) throws RepositoryException {
+        if (cultivo == null) {
+            throw new IllegalArgumentException("El cultivo no puede ser nulo.");
+        }
+        if (cultivo.getEspecie() == null || cultivo.getEspecie().trim().isEmpty()) {
+            throw new IllegalArgumentException("La especie es obligatoria.");
+        }
+        if (cultivo.getFamilia() == null) {
+            throw new IllegalArgumentException("La familia es obligatoria.");
+        }
+        if (cultivo.getBancal() == null || cultivo.getBancal().trim().isEmpty()) {
+            throw new IllegalArgumentException("El bancal es obligatorio.");
+        }
+        if (cultivo.getFechaSiembra() == null) {
+            throw new IllegalArgumentException("La fecha de siembra es obligatoria.");
+        }
+        if (cultivo.getDiasHastaCosecha() <= 0) {
+            throw new IllegalArgumentException("Los días hasta la cosecha deben ser positivos.");
+        }
+        if (cultivo.getRiegoCadaDias() <= 0) {
+            throw new IllegalArgumentException("La frecuencia de riego debe ser positiva.");
+        }
+        cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
+        Cultivo nuevoCultivo = repositorio.agregarCultivo(cultivo);
+        guardarSiCorresponde();
+        return nuevoCultivo;
+    }
+
 
 }
