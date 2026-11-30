@@ -178,5 +178,48 @@ public class Model {
         return null;
     }
 
+    public void agregarTarea(Cultivo cultivo, Tarea tarea) throws RepositoryException {
+        if (cultivo == null || tarea == null) {
+            throw new IllegalArgumentException("El cultivo y la tarea son obligatorios.");
+        }
+        if (tarea.getTipo() == null) {
+            throw new IllegalArgumentException("El tipo de tarea es obligatorio.");
+        }
+        if (tarea.getFecha() == null) {
+            throw new IllegalArgumentException("La fecha de la tarea es obligatoria.");
+        }
+        if (tarea.getDescripcion() == null || tarea.getDescripcion().trim().isEmpty()) {
+            throw new IllegalArgumentException("La descripción de la tarea es obligatoria.");
+        }
+        Cultivo original = buscarCultivoPorId(cultivo);
+        if (original == null) {
+            throw new IllegalArgumentException("No se ha encontrado el cultivo.");
+        }
+        tarea.setGenerada(false);
+        original.getTareas().add(tarea);
+        repositorio.modificarCultivo(original);
+        guardarSiCorresponde();
+    }
 
+    public void completarTarea(Cultivo cultivo, Tarea tarea) throws RepositoryException {
+        if (cultivo == null || tarea == null) {
+            throw new IllegalArgumentException("El cultivo y la tarea son obligatorios.");
+        }
+        Cultivo original = buscarCultivoPorId(cultivo);
+        if (original == null) {
+            throw new IllegalArgumentException("No se ha encontrado el cultivo.");
+        }
+        for (Tarea t : original.getTareas()) {
+            if (t.getId().equals(tarea.getId())) {
+                t.setCompletada(true);
+                if (t.getTipo() == TipoTarea.COSECHA) {
+                    original.setCosechado(true);
+                }
+                repositorio.modificarCultivo(original);
+                guardarSiCorresponde();
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No se ha encontrado la tarea.");
+    }
 }
