@@ -1,5 +1,6 @@
 package model;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 public class Model {
@@ -52,6 +53,7 @@ public class Model {
             throw new IllegalArgumentException("La frecuencia de riego debe ser positiva.");
         }
         cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
+        generarTareasAutomaticas(cultivo);
         Cultivo nuevoCultivo = repositorio.agregarCultivo(cultivo);
         guardarSiCorresponde();
         return nuevoCultivo;
@@ -97,6 +99,36 @@ public class Model {
         }
         repositorio.eliminarCultivo(cultivo);
         guardarSiCorresponde();
+    }
+
+
+    private void generarTareasAutomaticas(Cultivo cultivo) {
+        if (cultivo.getTareas() == null) {
+            cultivo.setTareas(new ArrayList<>());
+        }
+        LocalDate siembra = cultivo.getFechaSiembra();
+        LocalDate cosecha = siembra.plusDays(cultivo.getDiasHastaCosecha());
+        int mitadCiclo = cultivo.getDiasHastaCosecha() / 2;
+
+        // Siembra
+        cultivo.getTareas().add(new Tarea(TipoTarea.SIEMBRA, siembra, "Siembra de " + cultivo.getEspecie(), true));
+
+        for (int dia = 1; dia < cultivo.getDiasHastaCosecha(); dia++) {
+            LocalDate fecha = siembra.plusDays(dia);
+
+            // Riego
+            if (dia % cultivo.getRiegoCadaDias() == 0) {
+                cultivo.getTareas().add(new Tarea(TipoTarea.RIEGO, fecha, "Riego de " + cultivo.getEspecie(), true));
+            }
+
+            // Abonado
+            if (dia == mitadCiclo) {
+                cultivo.getTareas().add(new Tarea(TipoTarea.ABONADO, fecha, "Abonado de " + cultivo.getEspecie(), true));
+            }
+        }
+
+        // Cosecha
+        cultivo.getTareas().add(new Tarea(TipoTarea.COSECHA, cosecha, "Cosecha de " + cultivo.getEspecie(), true));
     }
 
 }
