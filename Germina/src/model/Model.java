@@ -1,5 +1,7 @@
 package model;
 
+import java.util.ArrayList;
+
 public class Model {
 
     private IRepository repositorio;
@@ -15,4 +17,20 @@ public class Model {
     public void cargarDatos() throws RepositoryException {
         repositorio.cargar();
     }
+
+    public void guardarDatos() throws RepositoryException {
+        repositorio.guardar();
+    }
+
+    private void guardarSiCorresponde() throws RepositoryException {
+        if (guardarCadaOperacion) {
+            guardarDatos();
+        }
+    }
+
+    public ArrayList<Cultivo> getTodosLosCultivos() throws RepositoryException {
+        return repositorio.getTodosLosCultivos();
+    }
+
+
 }
