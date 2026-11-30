@@ -28,10 +28,6 @@ public class Model {
         }
     }
 
-    public ArrayList<Cultivo> getTodosLosCultivos() throws RepositoryException {
-        return repositorio.getTodosLosCultivos();
-    }
-
     // Metodos CRUD
     public Cultivo agregarCultivo(Cultivo cultivo) throws RepositoryException {
         if (cultivo == null) {
@@ -61,6 +57,10 @@ public class Model {
         return nuevoCultivo;
     }
 
+    public ArrayList<Cultivo> getTodosLosCultivos() throws RepositoryException {
+            return repositorio.getTodosLosCultivos();
+        }
+
     public void modificarCultivo(Cultivo cultivo) throws RepositoryException {
         if (cultivo == null) {
             throw new IllegalArgumentException("El cultivo no puede ser nulo.");
@@ -85,6 +85,17 @@ public class Model {
         }
         cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
         repositorio.modificarCultivo(cultivo);
+        guardarSiCorresponde();
+    }
+
+    public void eliminarCultivo(Cultivo cultivo) throws RepositoryException {
+        if (cultivo == null) {
+            throw new IllegalArgumentException("El cultivo no puede ser nulo.");
+        }
+        if (cultivo.getId() == null) {
+            throw new IllegalArgumentException("El cultivo debe tener un identificador.");
+        }
+        repositorio.eliminarCultivo(cultivo);
         guardarSiCorresponde();
     }
 
