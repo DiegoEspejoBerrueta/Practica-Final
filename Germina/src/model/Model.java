@@ -2,6 +2,7 @@ package model;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Objects;
 
 public class Model {
 
@@ -85,7 +86,16 @@ public class Model {
         if (cultivo.getDiasHastaCosecha() <= 0 || cultivo.getRiegoCadaDias() <= 0) {
             throw new IllegalArgumentException("Los días hasta la cosecha y la frecuencia de riego deben ser positivos.");
         }
+        Cultivo anterior = buscarCultivoPorId(cultivo);
+        if (anterior == null) {
+            throw new IllegalArgumentException("No se ha encontrado el cultivo.");
+        }
+        boolean cambios = hanCambiadoDatos(anterior, cultivo);
+        cultivo.setTareas(new ArrayList<>(anterior.getTareas()));
         cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
+        if (cambios) {
+            regenerarTareasAutomaticas(cultivo);
+        }
         repositorio.modificarCultivo(cultivo);
         guardarSiCorresponde();
     }
@@ -130,5 +140,43 @@ public class Model {
         // Cosecha
         cultivo.getTareas().add(new Tarea(TipoTarea.COSECHA, cosecha, "Cosecha de " + cultivo.getEspecie(), true));
     }
+
+    private void regenerarTareasAutomaticas(Cultivo cultivo) {
+        ArrayList<Tarea> tareasConservar = new ArrayList<>();
+        for (Tarea tarea : cultivo.getTareas()) {
+            if (!tarea.isGenerada() || tarea.isCompletada()) {
+                tareasConservar.add(tarea);
+            }
+        }
+        cultivo.setTareas(tareasConservar);
+        generarTareasAutomaticas(cultivo);
+    }
+
+    private boolean hanCambiadoDatos(Cultivo anterior, Cultivo nuevo) {
+        if (!Objects.equals(anterior.getEspecie(), nuevo.getEspecie())) {
+            return true;
+        }
+        if (!Objects.equals(anterior.getFechaSiembra(), nuevo.getFechaSiembra())) {
+            return true;
+        }
+        if (anterior.getDiasHastaCosecha() != nuevo.getDiasHastaCosecha()) {
+            return true;
+        }
+        if (anterior.getRiegoCadaDias() != nuevo.getRiegoCadaDias()) {
+            return true;
+        }
+        return false;
+    }
+
+    private Cultivo buscarCultivoPorId(Cultivo cultivo) throws RepositoryException {
+        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        for (Cultivo c : cultivos) {
+            if (c.getId().equals(cultivo.getId())) {
+                return c;
+            }
+        }
+        return null;
+    }
+
 
 }
