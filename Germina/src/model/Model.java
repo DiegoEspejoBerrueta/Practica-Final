@@ -222,4 +222,46 @@ public class Model {
         }
         throw new IllegalArgumentException("No se ha encontrado la tarea.");
     }
+
+    public ArrayList<TareaCultivo> getTareas(LocalDate desde, LocalDate hasta, String bancal, TipoTarea tipo) throws RepositoryException {
+        ArrayList<TareaCultivo> resultado = new ArrayList<>();
+        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        for (Cultivo cultivo : cultivos) {
+            if (bancal != null && !bancal.trim().isEmpty()) {
+                if (!cultivo.getBancal().equalsIgnoreCase(Cultivo.normalizarBancal(bancal))) {
+                    continue;
+                }
+            }
+            for (Tarea tarea : cultivo.getTareas()) {
+                if (desde != null && tarea.getFecha().isBefore(desde)) {
+                    continue;
+                }
+                if (hasta != null && tarea.getFecha().isAfter(hasta)) {
+                    continue;
+                }
+                if (tipo != null && tarea.getTipo() != tipo) {
+                    continue;
+                }
+                resultado.add(new TareaCultivo(cultivo, tarea));
+            }
+        }
+        return resultado;
+    }
+
+    public ArrayList<TareaCultivo> getTareasAtrasadas() throws RepositoryException {
+        ArrayList<TareaCultivo> resultado = new ArrayList<>();
+        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        LocalDate hoy = LocalDate.now();
+        for (Cultivo cultivo : cultivos) {
+            for (Tarea tarea : cultivo.getTareas()) {
+                if (tarea.isAtrasada(hoy)) {
+                    resultado.add(new TareaCultivo(cultivo, tarea));
+                }
+            }
+        }
+        return resultado;
+    }
+
+
+
 }
