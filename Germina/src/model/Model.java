@@ -2,6 +2,7 @@ package model;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 
 public class Model {
@@ -262,6 +263,49 @@ public class Model {
         return resultado;
     }
 
+    public ArrayList<TareaCultivo> getAgendaProximos7Dias() throws RepositoryException {
+        ArrayList<TareaCultivo> resultado = getTareasAtrasadas();
+        LocalDate hoy = LocalDate.now();
+        LocalDate ultimoDia = hoy.plusDays(6);
+        ArrayList<TareaCultivo> proximasTareas = getTareas(hoy, ultimoDia, null, null);
+        resultado.addAll(proximasTareas);
+        for (int i = 0; i < resultado.size(); i++) {
+            for (int j = i + 1; j < resultado.size(); j++) {
+                LocalDate fecha1 = resultado.get(i).getTarea().getFecha();
+                LocalDate fecha2 = resultado.get(j).getTarea().getFecha();
+                if (fecha1.isAfter(fecha2)) {
+                    TareaCultivo auxiliar = resultado.get(i);
+                    resultado.set(i, resultado.get(j));
+                    resultado.set(j, auxiliar);
+                }
+            }
+        }
+        return resultado;
+    }
+
+    public List<Cultivo> getConflictosRotacion(Cultivo cultivo) throws RepositoryException {
+        ArrayList<Cultivo> conflictos = new ArrayList<>();
+        if (cultivo == null) {
+            throw new IllegalArgumentException("El cultivo no puede ser nulo.");
+        }
+        if (cultivo.getFamilia() == Familia.OTRAS) {
+            return conflictos;
+        }
+        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        LocalDate fechaNueva = cultivo.getFechaSiembra();
+        for (Cultivo c : cultivos) {
+            if (c.getId().equals(cultivo.getId())) {
+                continue;
+            }
+            if (c.getFamilia() == cultivo.getFamilia() && c.getBancal().equals(cultivo.getBancal())) {
+                LocalDate fechaAnterior = c.getFechaSiembra();
+                if (fechaAnterior.isAfter(fechaNueva.minusYears(3)) && fechaAnterior.isBefore(fechaNueva.plusYears(3))) {
+                    conflictos.add(c);
+                }
+            }
+        }
+        return conflictos;
+    }
 
 
 }
