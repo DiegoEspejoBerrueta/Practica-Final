@@ -1,18 +1,18 @@
 package model;
 
-import java.util.List;
+import java.util.ArrayList;
 
 public interface IRepository {
-    List<Cultivo> cargar() throws RepositoryException;
+    void cargar() throws RepositoryException;
 
-    void guardar(List<Cultivo> cultivos) throws RepositoryException;
+    void guardar() throws RepositoryException;
 
-    void agregarCultivo(Cultivo cultivo) throws RepositoryException;
+    Cultivo agregarCultivo(Cultivo c) throws RepositoryException;
 
-    void eliminarCultivo(Cultivo cultivo) throws RepositoryException;
+    void eliminarCultivo(Cultivo c) throws RepositoryException;
 
-    void modificarCultivo(Cultivo cultivo) throws RepositoryException;
+    void modificarCultivo(Cultivo c) throws RepositoryException;
 
-    List<Cultivo> getTodosLosCultivos() throws RepositoryException;
+    ArrayList<Cultivo> getTodosLosCultivos() throws RepositoryException;
 
 }
