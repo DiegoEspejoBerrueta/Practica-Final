@@ -307,5 +307,35 @@ public class Model {
         return conflictos;
     }
 
+    public void exportarCultivos(String nombreFichero) throws RepositoryException, BackupIOException {
+        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        exportador.exportarCultivos(cultivos, nombreFichero);
+    }
+
+    public ArrayList<Cultivo> importarCultivos(String nombreFichero) throws RepositoryException, BackupIOException {
+        List<Cultivo> importados = exportador.importarCultivos(nombreFichero);
+        ArrayList<Cultivo> existentes = repositorio.getTodosLosCultivos();
+        ArrayList<Cultivo> resultado = new ArrayList<>();
+        for (Cultivo nuevo : importados) {
+            boolean repetido = false;
+            for (Cultivo existente : existentes) {
+                if (existente.getId().equals(nuevo.getId())) {
+                    repetido = true;
+                }
+            }
+            for (Cultivo añadido : resultado) {
+                if (añadido.getId().equals(nuevo.getId())) {
+                    repetido = true;
+                }
+            }
+            if (!repetido) {
+                repositorio.agregarCultivo(nuevo);
+                resultado.add(nuevo);
+            }
+        }
+        guardarSiCorresponde();
+        return resultado;
+    }
+
 
 }
