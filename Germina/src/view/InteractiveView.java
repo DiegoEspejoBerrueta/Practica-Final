@@ -1,6 +1,9 @@
 package view;
 
 import java.util.Scanner;
+import java.util.ArrayList;
+import model.Cultivo;
+import model.RepositoryException;
 
 public class InteractiveView extends BaseView {
     private Scanner teclado;
@@ -31,7 +34,7 @@ public class InteractiveView extends BaseView {
             opcion = teclado.nextLine();
             switch (opcion) {
                 case "1":
-                    mostrarMensaje("Gestión de cultivos");
+                    mostrarCultivos();
                     break;
                 case "2":
                     mostrarMensaje("Agenda");
@@ -52,6 +55,28 @@ public class InteractiveView extends BaseView {
                     mostrarError("Opción no válida.");
                     break;
             }
+        }
+    }
+
+    private void mostrarCultivos() {
+        try {
+            ArrayList<Cultivo> cultivos = controlador.getCultivos();
+            if (cultivos.isEmpty()) {
+                mostrarMensaje("No hay cultivos registrados.");
+                return;
+            }
+            System.out.println();
+            System.out.println("LISTADO DE CULTIVOS");
+            System.out.println("-------------------");
+            for (int i = 0; i < cultivos.size(); i++) {
+                Cultivo c = cultivos.get(i);
+                System.out.println((i + 1) + ". " + c.getEspecie()
+                        + " | Familia: " + c.getFamilia()
+                        + " | Bancal: " + c.getBancal()
+                        + " | Siembra: " + c.getFechaSiembra());
+            }
+        } catch (RepositoryException e) {
+            mostrarError(e.getMessage());
         }
     }
 

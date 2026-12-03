@@ -1,5 +1,8 @@
 package controller;
 
+import java.util.ArrayList;
+
+import model.Cultivo;
 import model.Model;
 import model.RepositoryException;
 import view.BaseView;
@@ -23,6 +26,10 @@ public class Controller {
             vista.mostrarError(e.getMessage());
         }
         vista.iniciar();
+    }
+
+    public ArrayList<Cultivo> getCultivos() throws RepositoryException {
+        return modelo.getCultivosOrdenados();  
     }
 
     public void finalizar() {

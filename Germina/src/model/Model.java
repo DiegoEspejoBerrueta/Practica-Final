@@ -337,5 +337,19 @@ public class Model {
         return resultado;
     }
 
+    public ArrayList<Cultivo> getCultivosOrdenados() throws RepositoryException {
+        ArrayList<Cultivo> cultivos = new ArrayList<>(repositorio.getTodosLosCultivos());
+        for (int i = 0; i < cultivos.size() - 1; i++) {
+            for (int j = 0; j < cultivos.size() - 1 - i; j++) {
+                if (cultivos.get(j).getFechaSiembra().isBefore(cultivos.get(j + 1).getFechaSiembra())) {
+                    Cultivo auxiliar = cultivos.get(j);
+                    cultivos.set(j, cultivos.get(j + 1));
+                    cultivos.set(j + 1, auxiliar);
+                }
+            }
+        }
+
+        return cultivos;
+    }
 
 }
