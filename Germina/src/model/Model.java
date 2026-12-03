@@ -352,4 +352,37 @@ public class Model {
         return cultivos;
     }
 
+    public ArrayList<String> getBancales() throws RepositoryException {
+        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        ArrayList<String> bancales = new ArrayList<>();
+        for (int i = 0; i < cultivos.size(); i++) {
+            String bancal = cultivos.get(i).getBancal();
+            if (!bancales.contains(bancal)) {
+                bancales.add(bancal);
+            }
+        }
+        return bancales;
+    }
+
+    public ArrayList<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException {
+        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        ArrayList<Cultivo> resultado = new ArrayList<>();
+        for (int i = 0; i < cultivos.size(); i++) {
+            Cultivo cultivo = cultivos.get(i);
+            if (cultivo.getBancal().equals(bancal)) {
+                resultado.add(cultivo);
+            }
+        }
+        for (int i = 0; i < resultado.size() - 1; i++) {
+            for (int j = 0; j < resultado.size() - 1 - i; j++) {
+                if (resultado.get(j).getFechaSiembra().isBefore(resultado.get(j + 1).getFechaSiembra())) {
+                    Cultivo auxiliar = resultado.get(j);
+                    resultado.set(j, resultado.get(j + 1));
+                    resultado.set(j + 1, auxiliar);
+                }
+            }
+        }
+        return resultado;
+    }
+    
 }

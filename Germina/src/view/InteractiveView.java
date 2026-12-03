@@ -34,7 +34,7 @@ public class InteractiveView extends BaseView {
             opcion = teclado.nextLine();
             switch (opcion) {
                 case "1":
-                    mostrarCultivos();
+                    menuListadosCultivos();
                     break;
                 case "2":
                     mostrarMensaje("Agenda");
@@ -70,13 +70,72 @@ public class InteractiveView extends BaseView {
             System.out.println("-------------------");
             for (int i = 0; i < cultivos.size(); i++) {
                 Cultivo c = cultivos.get(i);
-                System.out.println((i + 1) + ". " + c.getEspecie()
-                        + " | Familia: " + c.getFamilia()
-                        + " | Bancal: " + c.getBancal()
-                        + " | Siembra: " + c.getFechaSiembra());
+                System.out.println((i + 1) + ". " + c.getEspecie() + " | Familia: " + c.getFamilia() + " | Bancal: " + c.getBancal() + " | Siembra: " + c.getFechaSiembra());
             }
         } catch (RepositoryException e) {
             mostrarError(e.getMessage());
+        }
+    }
+
+    private void mostrarCultivosPorBancal() {
+        try {
+            ArrayList<String> bancales = controlador.getBancales();
+            if (bancales.isEmpty()) {
+                mostrarMensaje("No hay bancales registrados.");
+                return;
+            }
+            System.out.println();
+            System.out.println("BANCales DISPONIBLES");
+            for (int i = 0; i < bancales.size(); i++) {
+                System.out.println((i + 1) + ". " + bancales.get(i));
+            }
+            System.out.print("Selecciona un bancal: ");
+            String opcion = teclado.nextLine();
+            int seleccion;
+            try {
+                seleccion = Integer.parseInt(opcion);
+            } catch (NumberFormatException e) {
+                mostrarError("Debes introducir un número válido.");
+                return;
+            }
+            if (seleccion < 1 || seleccion > bancales.size()) {
+                mostrarError("El bancal seleccionado no existe.");
+                return;
+            }
+            String bancalElegido = bancales.get(seleccion - 1);
+            ArrayList<Cultivo> cultivos = controlador.getCultivosPorBancal(bancalElegido);
+            System.out.println();
+            System.out.println("CULTIVOS DEL BANCAL " + bancalElegido);
+            System.out.println("--------------------------------");
+            for (int i = 0; i < cultivos.size(); i++) {
+                Cultivo c = cultivos.get(i);
+                System.out.println((i + 1) + ". " + c.getEspecie() + " | Familia: " + c.getFamilia() + " | Siembra: " + c.getFechaSiembra());
+            }
+        } catch (RepositoryException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private void menuListadosCultivos() {
+        System.out.println();
+        System.out.println("LISTADO DE CULTIVOS");
+        System.out.println("1. Listar todos");
+        System.out.println("2. Listar por bancal");
+        System.out.println("0. Volver");
+        System.out.print("Selecciona una opción: ");
+        String opcion = teclado.nextLine();
+        switch (opcion) {
+            case "1":
+                mostrarCultivos();
+                break;
+            case "2":
+                mostrarCultivosPorBancal();
+                break;
+            case "0":
+                break;
+            default:
+                mostrarError("Opción no válida.");
+                break;
         }
     }
 

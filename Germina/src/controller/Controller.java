@@ -32,6 +32,14 @@ public class Controller {
         return modelo.getCultivosOrdenados();  
     }
 
+    public ArrayList<String> getBancales() throws RepositoryException {
+        return modelo.getBancales();
+    }
+
+    public ArrayList<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException {
+        return modelo.getCultivosPorBancal(bancal);
+    }
+
     public void finalizar() {
         try {
             modelo.guardarDatos();
