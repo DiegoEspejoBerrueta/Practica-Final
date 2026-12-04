@@ -1,11 +1,13 @@
 package controller;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 
 import model.Cultivo;
 import model.Model;
 import model.RepositoryException;
 import model.Tarea;
+import model.TipoTarea;
 import view.BaseView;
 
 public class Controller {
@@ -55,6 +57,22 @@ public class Controller {
 
     public String getOrigenTarea(Tarea tarea) {
         return modelo.getOrigenTarea(tarea);
+    }
+
+    public void agregarTarea(Cultivo cultivo, Tarea tarea) throws RepositoryException {
+        modelo.agregarTarea(cultivo, tarea);
+    }
+
+    public void completarTarea(Cultivo cultivo, Tarea tarea) throws RepositoryException {
+        modelo.completarTarea(cultivo, tarea);
+    }
+
+    public void modificarTarea(Cultivo cultivo, Tarea tarea, TipoTarea tipo, LocalDate fecha, String descripcion) throws RepositoryException {
+        modelo.modificarTarea(cultivo, tarea, tipo, fecha, descripcion);
+    }
+
+    public void eliminarTarea(Cultivo cultivo, Tarea tarea) throws RepositoryException {
+        modelo.eliminarTarea(cultivo, tarea);
     }
 
     public void finalizar() {

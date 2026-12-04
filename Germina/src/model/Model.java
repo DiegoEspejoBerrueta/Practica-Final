@@ -211,10 +211,71 @@ public class Model {
         }
         for (Tarea t : original.getTareas()) {
             if (t.getId().equals(tarea.getId())) {
-                t.setCompletada(true);
+                t.setCompletada(!t.isCompletada());
                 if (t.getTipo() == TipoTarea.COSECHA) {
-                    original.setCosechado(true);
+                    original.setCosechado(t.isCompletada());
                 }
+                repositorio.modificarCultivo(original);
+                guardarSiCorresponde();
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No se ha encontrado la tarea.");
+    }
+
+    public void modificarTarea(Cultivo cultivo, Tarea tarea,TipoTarea tipo, LocalDate fecha, String descripcion) throws RepositoryException {
+        if (cultivo == null || tarea == null) {
+            throw new IllegalArgumentException("El cultivo y la tarea son obligatorios.");
+        }
+        if (tipo == null || fecha == null) {
+            throw new IllegalArgumentException("El tipo y la fecha son obligatorios.");
+        }
+        if (descripcion == null || descripcion.trim().isEmpty()) {
+            throw new IllegalArgumentException("La descripción es obligatoria.");
+        }
+        Cultivo original = buscarCultivoPorId(cultivo);
+        if (original == null) {
+            throw new IllegalArgumentException("No se ha encontrado el cultivo.");
+        }
+        for (Tarea t : original.getTareas()) {
+            if (t.getId().equals(tarea.getId())) {
+                t.setTipo(tipo);
+                t.setFecha(fecha);
+                t.setDescripcion(descripcion);
+                boolean cosechaCompletada = false;
+                for (Tarea otra : original.getTareas()) {
+                    if (otra.getTipo() == TipoTarea.COSECHA && otra.isCompletada()) {
+                        cosechaCompletada = true;
+                    }
+                }
+                original.setCosechado(cosechaCompletada);
+                repositorio.modificarCultivo(original);
+                guardarSiCorresponde();
+                return;
+            }
+        }
+        throw new IllegalArgumentException("No se ha encontrado la tarea.");
+    }
+
+    public void eliminarTarea(Cultivo cultivo, Tarea tarea) throws RepositoryException {
+        if (cultivo == null || tarea == null) {
+            throw new IllegalArgumentException("El cultivo y la tarea son obligatorios.");
+        }
+        Cultivo original = buscarCultivoPorId(cultivo);
+        if (original == null) {
+            throw new IllegalArgumentException("No se ha encontrado el cultivo.");
+        }
+        for (int i = 0; i < original.getTareas().size(); i++) {
+            Tarea t = original.getTareas().get(i);
+            if (t.getId().equals(tarea.getId())) {
+                original.getTareas().remove(i);
+                boolean cosechaCompletada = false;
+                for (Tarea otra : original.getTareas()) {
+                    if (otra.getTipo() == TipoTarea.COSECHA && otra.isCompletada()) {
+                        cosechaCompletada = true;
+                    }
+                }
+                original.setCosechado(cosechaCompletada);
                 repositorio.modificarCultivo(original);
                 guardarSiCorresponde();
                 return;
