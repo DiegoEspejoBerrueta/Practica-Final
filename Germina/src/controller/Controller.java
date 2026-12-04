@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import model.Cultivo;
 import model.Model;
 import model.RepositoryException;
+import model.Tarea;
 import view.BaseView;
 
 public class Controller {
@@ -38,6 +39,18 @@ public class Controller {
 
     public ArrayList<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException {
         return modelo.getCultivosPorBancal(bancal);
+    }
+
+    public ArrayList<Tarea> getTareasOrdenadas(Cultivo cultivo) {
+        return modelo.getTareasOrdenadas(cultivo);
+    }
+
+    public String getEstadoTarea(Tarea tarea) {
+        return modelo.getEstadoTarea(tarea);
+    }
+
+    public String getEstadoCultivo(Cultivo cultivo) {
+        return modelo.getEstadoCultivo(cultivo);
     }
 
     public void finalizar() {

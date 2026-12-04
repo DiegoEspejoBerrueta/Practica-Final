@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Objects;
 
 public class Model {
-
     private IRepository repositorio;
     private IBackupIO exportador;
     private boolean guardarCadaOperacion;
@@ -384,5 +383,35 @@ public class Model {
         }
         return resultado;
     }
-    
+
+    public ArrayList<Tarea> getTareasOrdenadas(Cultivo cultivo) {
+        ArrayList<Tarea> tareas = new ArrayList<>(cultivo.getTareas());
+        for (int i = 0; i < tareas.size() - 1; i++) {
+            for (int j = 0; j < tareas.size() - 1 - i; j++) {
+                if (tareas.get(j).getFecha() .isAfter(tareas.get(j + 1).getFecha())) {
+                    Tarea auxiliar = tareas.get(j);
+                    tareas.set(j, tareas.get(j + 1));
+                    tareas.set(j + 1, auxiliar);
+                }
+            }
+        }
+        return tareas;
+    }
+
+    public String getEstadoTarea(Tarea tarea) {
+        if (tarea.isCompletada()) {
+            return "Completada";
+        } else {
+            return "Pendiente";
+        }
+    }
+
+    public String getEstadoCultivo(Cultivo cultivo) {
+        if (cultivo.isCosechado()) {
+            return "Cosechado";
+        } else {
+            return "En cultivo";
+        }
+    }
+
 }
