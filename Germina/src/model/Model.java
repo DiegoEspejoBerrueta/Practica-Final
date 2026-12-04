@@ -401,9 +401,12 @@ public class Model {
     public String getEstadoTarea(Tarea tarea) {
         if (tarea.isCompletada()) {
             return "Completada";
-        } else {
-            return "Pendiente";
         }
+        if (tarea.isAtrasada(LocalDate.now())) {
+            return "Atrasada";
+        } else{
+            return "Pendiente";
+        }   
     }
 
     public String getEstadoCultivo(Cultivo cultivo) {
@@ -412,6 +415,14 @@ public class Model {
         } else {
             return "En cultivo";
         }
+    }
+
+    public String getOrigenTarea(Tarea tarea) {
+        if (tarea.isGenerada()) {
+            return "Automática";
+        } else{
+            return "Manual";
+        }   
     }
 
 }

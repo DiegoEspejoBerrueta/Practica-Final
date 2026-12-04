@@ -53,6 +53,10 @@ public class Controller {
         return modelo.getEstadoCultivo(cultivo);
     }
 
+    public String getOrigenTarea(Tarea tarea) {
+        return modelo.getOrigenTarea(tarea);
+    }
+
     public void finalizar() {
         try {
             modelo.guardarDatos();

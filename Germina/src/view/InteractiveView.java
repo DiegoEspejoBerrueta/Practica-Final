@@ -86,7 +86,7 @@ public class InteractiveView extends BaseView {
                 return;
             }
             System.out.println();
-            System.out.println("BANCales DISPONIBLES");
+            System.out.println("BANCALES DISPONIBLES");
             for (int i = 0; i < bancales.size(); i++) {
                 System.out.println((i + 1) + ". " + bancales.get(i));
             }
@@ -163,8 +163,37 @@ public class InteractiveView extends BaseView {
         for (int i = 0; i < tareas.size(); i++) {
             Tarea tarea = tareas.get(i);
             String estado = controlador.getEstadoTarea(tarea);
-            System.out.println((i + 1) + ". " + tarea.getTipo() + " | " + tarea.getFecha() + " | " + tarea.getDescripcion() + " | " + estado);
+            String origen = controlador.getOrigenTarea(tarea);
+            System.out.println((i + 1) + ". " + tarea.getTipo() + " | " + tarea.getFecha() + " | " + tarea.getDescripcion() + " | " + estado + " | " + origen);
         }
+        menuGestionTareas(cultivo);
+    }
+
+    private void menuGestionTareas(Cultivo cultivo) {
+        String opcion;
+        do {
+            System.out.println();
+            System.out.println("GESTIÓN DE TAREAS");
+            System.out.println("-----------------------------");
+            System.out.println("1. Añadir tarea manual");
+            System.out.println("2. Seleccionar una tarea");
+            System.out.println("0. Volver");
+            System.out.print("Elige una opción: ");
+            opcion = teclado.nextLine();
+            switch (opcion) {
+                case "1":
+                    System.out.println("Añadir tarea manual");
+                    break;
+                case "2":
+                    System.out.println("Seleccionar una tarea");
+                    break;
+                case "0":
+                    System.out.println("Volviendo al detalle del cultivo...");
+                    break;
+                default:
+                    System.out.println("Opción no válida.");
+            }
+        } while (!opcion.equals("0"));
     }
 
     @Override
