@@ -55,9 +55,9 @@ public class Model {
         }
         cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
         generarTareasAutomaticas(cultivo);
-        Cultivo nuevoCultivo = repositorio.agregarCultivo(cultivo);
+        repositorio.agregarCultivo(cultivo);
         guardarSiCorresponde();
-        return nuevoCultivo;
+        return cultivo;
     }
 
     public ArrayList<Cultivo> getTodosLosCultivos() throws RepositoryException {
@@ -92,6 +92,7 @@ public class Model {
         }
         boolean cambios = hanCambiadoDatos(anterior, cultivo);
         cultivo.setTareas(new ArrayList<>(anterior.getTareas()));
+        cultivo.setCosechado(anterior.isCosechado());
         cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
         if (cambios) {
             regenerarTareasAutomaticas(cultivo);
@@ -348,10 +349,13 @@ public class Model {
         if (cultivo == null) {
             throw new IllegalArgumentException("El cultivo no puede ser nulo.");
         }
+        if (cultivo.getFamilia() == null || cultivo.getBancal() == null || cultivo.getFechaSiembra() == null) {
+            throw new IllegalArgumentException("La familia, el bancal y la fecha son obligatorios.");
+        }
         if (cultivo.getFamilia() == Familia.OTRAS) {
             return conflictos;
         }
-        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        List<Cultivo> cultivos = repositorio.getTodosLosCultivos();
         LocalDate fechaNueva = cultivo.getFechaSiembra();
         for (Cultivo c : cultivos) {
             if (c.getId().equals(cultivo.getId())) {

@@ -2,6 +2,7 @@ package controller;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.List;
 
 import model.Cultivo;
 import model.Model;
@@ -35,12 +36,28 @@ public class Controller {
         return modelo.getCultivosOrdenados();  
     }
 
+    public Cultivo agregarCultivo(Cultivo cultivo) throws RepositoryException {
+        return modelo.agregarCultivo(cultivo);
+    }
+
     public ArrayList<String> getBancales() throws RepositoryException {
         return modelo.getBancales();
     }
 
     public ArrayList<Cultivo> getCultivosPorBancal(String bancal) throws RepositoryException {
         return modelo.getCultivosPorBancal(bancal);
+    }
+
+    public List<Cultivo> getConflictosRotacion(Cultivo cultivo) throws RepositoryException {
+        return modelo.getConflictosRotacion(cultivo);
+    }
+
+    public void modificarCultivo(Cultivo cultivo) throws RepositoryException {
+        modelo.modificarCultivo(cultivo);
+    }
+
+    public void eliminarCultivo(Cultivo cultivo) throws RepositoryException {
+        modelo.eliminarCultivo(cultivo);
     }
 
     public ArrayList<Tarea> getTareasOrdenadas(Cultivo cultivo) {

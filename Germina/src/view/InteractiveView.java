@@ -7,6 +7,8 @@ import model.Cultivo;
 import model.RepositoryException;
 import model.Tarea;
 import model.TipoTarea;
+import java.util.List;
+import model.Familia;
 
 public class InteractiveView extends BaseView {
     private Scanner teclado;
@@ -75,6 +77,7 @@ public class InteractiveView extends BaseView {
                 Cultivo c = cultivos.get(i);
                 System.out.println((i + 1) + ". " + c.getEspecie() + " | Familia: " + c.getFamilia() + " | Bancal: " + c.getBancal() + " | Siembra: " + c.getFechaSiembra());
             }
+            seleccionarCultivo(cultivos);
         } catch (RepositoryException e) {
             mostrarError(e.getMessage());
         }
@@ -114,31 +117,156 @@ public class InteractiveView extends BaseView {
                 Cultivo c = cultivos.get(i);
                 System.out.println((i + 1) + ". " + c.getEspecie() + " | Familia: " + c.getFamilia() + " | Siembra: " + c.getFechaSiembra());
             }
+            seleccionarCultivo(cultivos);
         } catch (RepositoryException e) {
             mostrarError(e.getMessage());
         }
     }
 
     private void menuListadosCultivos() {
+        String opcion;
+        do {
+            System.out.println();
+            System.out.println("GESTIÓN DE CULTIVOS");
+            System.out.println("-------------------");
+            System.out.println("1. Listar todos");
+            System.out.println("2. Listar por bancal");
+            System.out.println("3. Añadir cultivo");
+            System.out.println("0. Volver");
+            System.out.print("Selecciona una opción: ");
+            opcion = teclado.nextLine();
+            switch (opcion) {
+                case "1":
+                    mostrarCultivos();
+                    break;
+                case "2":
+                    mostrarCultivosPorBancal();
+                    break;
+                case "3":
+                    anadirCultivo();
+                    break;
+                case "0":
+                    break;
+                default:
+                    mostrarError("Opción no válida.");
+                    break;
+            }
+        } while (!opcion.equals("0"));
+    }
+
+    private void anadirCultivo() {
+        try {
+            System.out.println();
+            System.out.println("AÑADIR CULTIVO");
+            System.out.println("--------------");
+            System.out.print("Introduce la especie: ");
+            String especie = teclado.nextLine();
+            Familia familia = seleccionarFamilia();
+            if (familia == null) {
+                return;
+            }
+            System.out.print("Introduce el bancal: ");
+            String bancal = teclado.nextLine();
+            System.out.print("Introduce la fecha de siembra (AAAA-MM-DD): ");
+            LocalDate fechaSiembra = LocalDate.parse(teclado.nextLine());
+            System.out.print("Introduce los días hasta la cosecha: ");
+            int diasHastaCosecha = Integer.parseInt(teclado.nextLine());
+            System.out.print("Introduce la frecuencia de riego en días: ");
+            int riegoCadaDias = Integer.parseInt(teclado.nextLine());
+            Cultivo cultivo = new Cultivo(
+                especie,
+                familia,
+                bancal,
+                fechaSiembra,
+                diasHastaCosecha,
+                riegoCadaDias
+            );
+            List<Cultivo> conflictos = controlador.getConflictosRotacion(cultivo);
+            if (!conflictos.isEmpty()) {
+                System.out.println();
+                System.out.println("AVISO: Se han encontrado posibles conflictos de rotación.");
+                for (int i = 0; i < conflictos.size(); i++) {
+                    Cultivo c = conflictos.get(i);
+                    System.out.println(
+                        "- " + c.getEspecie()
+                        + " | Bancal: " + c.getBancal()
+                        + " | Familia: " + c.getFamilia()
+                        + " | Siembra: " + c.getFechaSiembra()
+                    );
+                }
+                System.out.print("¿Quieres continuar con el alta? (s/n): ");
+                String confirmacion = teclado.nextLine();
+                if (!confirmacion.equalsIgnoreCase("s")) {
+                    System.out.println("Se ha cancelado el alta del cultivo.");
+                    return;
+                }
+            }
+            controlador.agregarCultivo(cultivo);
+            System.out.println("El cultivo se ha añadido correctamente.");
+        } catch (Exception e) {
+            mostrarError("No se ha podido añadir el cultivo: " + e.getMessage());
+        }
+    }
+
+    private Familia seleccionarFamilia() {
         System.out.println();
-        System.out.println("LISTADO DE CULTIVOS");
-        System.out.println("1. Listar todos");
-        System.out.println("2. Listar por bancal");
-        System.out.println("0. Volver");
-        System.out.print("Selecciona una opción: ");
+        System.out.println("Selecciona la familia del cultivo:");
+        System.out.println("1. SOLANACEAS");
+        System.out.println("2. CUCURBITACEAS");
+        System.out.println("3. LEGUMINOSAS");
+        System.out.println("4. BRASICACEAS");
+        System.out.println("5. ALIACEAS");
+        System.out.println("6. APIACEAS");
+        System.out.println("7. ASTERACEAS");
+        System.out.println("8. AMARANTACEAS");
+        System.out.println("9. OTRAS");
+        System.out.println("0. Cancelar");
+        System.out.print("Elige una opción: ");
         String opcion = teclado.nextLine();
         switch (opcion) {
             case "1":
-                mostrarCultivos();
-                break;
+                return Familia.SOLANACEAS;
             case "2":
-                mostrarCultivosPorBancal();
-                break;
+                return Familia.CUCURBITACEAS;
+            case "3":
+                return Familia.LEGUMINOSAS;
+            case "4":
+                return Familia.BRASICACEAS;
+            case "5":
+                return Familia.ALIACEAS;
+            case "6":
+                return Familia.APIACEAS;
+            case "7":
+                return Familia.ASTERACEAS;
+            case "8":
+                return Familia.AMARANTACEAS;
+            case "9":
+                return Familia.OTRAS;
             case "0":
-                break;
+                return null;
             default:
-                mostrarError("Opción no válida.");
-                break;
+                mostrarError("La familia seleccionada no es válida.");
+                return null;
+        }
+    }
+
+    private void seleccionarCultivo(ArrayList<Cultivo> cultivos) {
+        System.out.println();
+        System.out.println("0. Volver");
+        System.out.print("Selecciona un cultivo para ver su detalle: ");
+        try {
+            int seleccion = Integer.parseInt(teclado.nextLine());
+            if (seleccion == 0) {
+                return;
+            }
+            if (seleccion < 1 || seleccion > cultivos.size()) {
+                mostrarError("El número seleccionado no es válido.");
+                return;
+            }
+            Cultivo cultivo = cultivos.get(seleccion - 1);
+            mostrarDetalleCultivo(cultivo);
+        } catch (NumberFormatException e) {
+            mostrarError("Debes introducir un número válido.");
         }
     }
 
@@ -166,9 +294,111 @@ public class InteractiveView extends BaseView {
             String origen = controlador.getOrigenTarea(tarea);
             System.out.println((i + 1) + ". " + tarea.getTipo() + " | " + tarea.getFecha() + " | " + tarea.getDescripcion() + " | " + estado + " | " + origen);
         }
-        menuGestionTareas(cultivo);
+        menuGestionCultivo(cultivo);
     }
     
+    private void menuGestionCultivo(Cultivo cultivo) {
+        String opcion;
+        do {
+            System.out.println();
+            System.out.println("GESTIÓN DEL CULTIVO");
+            System.out.println("-------------------");
+            System.out.println("1. Gestionar tareas");
+            System.out.println("2. Modificar cultivo");
+            System.out.println("3. Eliminar cultivo");
+            System.out.println("0. Volver");
+            System.out.print("Elige una opción: ");
+            opcion = teclado.nextLine();
+            switch (opcion) {
+                case "1":
+                    menuGestionTareas(cultivo);
+                    break;
+                case "2":
+                    modificarCultivo(cultivo);
+                    break;
+                case "3":
+                    eliminarCultivo(cultivo);
+                    opcion = "0";
+                    break;
+                case "0":
+                    System.out.println("Volviendo al listado de cultivos...");
+                    break;
+                default:
+                    mostrarError("Opción no válida.");
+                    break;
+            }
+        } while (!opcion.equals("0"));
+    }
+
+    private void modificarCultivo(Cultivo cultivo) {
+        try {
+            System.out.println();
+            System.out.println("MODIFICAR CULTIVO");
+            System.out.println("-----------------");
+            System.out.print("Nueva especie: ");
+            String especie = teclado.nextLine();
+            Familia familia = seleccionarFamilia();
+            if (familia == null) {
+                return;
+            }
+            System.out.print("Nuevo bancal: ");
+            String bancal = teclado.nextLine();
+            System.out.print("Nueva fecha de siembra (AAAA-MM-DD): ");
+            LocalDate fechaSiembra = LocalDate.parse(teclado.nextLine());
+            System.out.print("Nuevos días hasta la cosecha: ");
+            int diasHastaCosecha = Integer.parseInt(teclado.nextLine());
+            System.out.print("Nueva frecuencia de riego en días: ");
+            int riegoCadaDias = Integer.parseInt(teclado.nextLine());
+            Cultivo modificado = new Cultivo(
+                especie,
+                familia,
+                bancal,
+                fechaSiembra,
+                diasHastaCosecha,
+                riegoCadaDias
+            );
+            modificado.setId(cultivo.getId());
+            List<Cultivo> conflictos = controlador.getConflictosRotacion(modificado);
+            if (!conflictos.isEmpty()) {
+                System.out.println();
+                System.out.println("AVISO: Se han encontrado posibles conflictos de rotación.");
+                for (int i = 0; i < conflictos.size(); i++) {
+                    Cultivo c = conflictos.get(i);
+                    System.out.println("- " + c.getEspecie() + " | Bancal: " + c.getBancal() + " | Familia: " + c.getFamilia() + " | Siembra: " + c.getFechaSiembra());
+                }
+                System.out.print("¿Quieres continuar con la modificación? (s/n): ");
+                String confirmacion = teclado.nextLine();
+                if (!confirmacion.equalsIgnoreCase("s")) {
+                    System.out.println("Se ha cancelado la modificación.");
+                    return;
+                }
+            }
+            controlador.modificarCultivo(modificado);
+            System.out.println("El cultivo se ha modificado correctamente.");
+        } catch (Exception e) {
+            mostrarError("No se ha podido modificar el cultivo: " + e.getMessage());
+        }
+    }
+
+    private void eliminarCultivo(Cultivo cultivo) {
+        System.out.println();
+        System.out.println("ELIMINAR CULTIVO");
+        System.out.println("----------------");
+        System.out.println("Vas a eliminar el cultivo: " + cultivo.getEspecie());
+        System.out.print("¿Seguro que quieres continuar? (s/n): ");
+        String confirmacion = teclado.nextLine();
+        if (confirmacion.equalsIgnoreCase("s")) {
+            try {
+                controlador.eliminarCultivo(cultivo);
+                System.out.println("El cultivo se ha eliminado correctamente.");
+            } catch (Exception e) {
+                mostrarError("No se ha podido eliminar el cultivo: " + e.getMessage());
+            }
+        } else {
+            System.out.println("Se ha cancelado la eliminación.");
+        }
+    }
+
     private void menuGestionTareas(Cultivo cultivo) {
         String opcion;
         do {
