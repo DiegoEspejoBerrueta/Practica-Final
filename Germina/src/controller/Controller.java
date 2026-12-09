@@ -8,6 +8,7 @@ import model.Cultivo;
 import model.Model;
 import model.RepositoryException;
 import model.Tarea;
+import model.TareaCultivo;
 import model.TipoTarea;
 import view.BaseView;
 
@@ -90,6 +91,10 @@ public class Controller {
 
     public void eliminarTarea(Cultivo cultivo, Tarea tarea) throws RepositoryException {
         modelo.eliminarTarea(cultivo, tarea);
+    }
+
+    public ArrayList<TareaCultivo> getAgendaProximos7Dias() throws RepositoryException {
+        return modelo.getAgendaProximos7Dias();
     }
 
     public void finalizar() {

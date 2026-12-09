@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import model.Cultivo;
 import model.RepositoryException;
 import model.Tarea;
+import model.TareaCultivo;
 import model.TipoTarea;
 import java.util.List;
 import model.Familia;
@@ -42,7 +43,7 @@ public class InteractiveView extends BaseView {
                     menuListadosCultivos();
                     break;
                 case "2":
-                    mostrarMensaje("Agenda");
+                    mostrarAgenda();
                     break;
                 case "3":
                     mostrarMensaje("Calendario");
@@ -607,6 +608,41 @@ public class InteractiveView extends BaseView {
             System.out.println("Se ha cancelado la eliminación.");
         }
     }
+
+    private void mostrarAgenda() {
+        try {
+            ArrayList<TareaCultivo> tareas = controlador.getAgendaProximos7Dias();
+            System.out.println();
+            System.out.println("AGENDA - PRÓXIMOS 7 DÍAS");
+            System.out.println("=========================");
+            if (tareas.isEmpty()) {
+                System.out.println("No hay tareas pendientes en la agenda.");
+                return;
+            }
+            for (int i = 0; i < tareas.size(); i++) {
+                TareaCultivo elemento = tareas.get(i);
+                Cultivo cultivo = elemento.getCultivo();
+                Tarea tarea = elemento.getTarea();
+                System.out.println((i + 1) + ". " + tarea.getFecha() + " | " + tarea.getTipo() + " | Cultivo: " + cultivo.getEspecie() + " | Bancal: " + cultivo.getBancal() + " | " + controlador.getEstadoTarea(tarea));
+            }
+            System.out.println();
+            System.out.println("0. Volver");
+            System.out.print("Selecciona una tarea para gestionarla: ");
+            int seleccion = Integer.parseInt(teclado.nextLine());
+            if (seleccion == 0) {
+                return;
+            }
+            if (seleccion < 1 || seleccion > tareas.size()) {
+                mostrarError("La tarea seleccionada no existe.");
+                return;
+            }
+            TareaCultivo elemento = tareas.get(seleccion - 1);
+            menuOpcionesTarea(elemento.getCultivo(), elemento.getTarea());
+        } catch (Exception e) {
+            mostrarError("No se ha podido mostrar la agenda: " + e.getMessage());
+        }
+    }
+
 
     @Override
     public void mostrarMensaje(String mensaje) {

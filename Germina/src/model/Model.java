@@ -324,12 +324,19 @@ public class Model {
         return resultado;
     }
 
+    
     public ArrayList<TareaCultivo> getAgendaProximos7Dias() throws RepositoryException {
-        ArrayList<TareaCultivo> resultado = getTareasAtrasadas();
+        ArrayList<TareaCultivo> resultado = new ArrayList<>();
         LocalDate hoy = LocalDate.now();
         LocalDate ultimoDia = hoy.plusDays(6);
-        ArrayList<TareaCultivo> proximasTareas = getTareas(hoy, ultimoDia, null, null);
-        resultado.addAll(proximasTareas);
+        ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
+        for (Cultivo cultivo : cultivos) {
+            for (Tarea tarea : cultivo.getTareas()) {
+                if (!tarea.isCompletada() && !tarea.getFecha().isAfter(ultimoDia)) {
+                    resultado.add(new TareaCultivo(cultivo, tarea));
+                }
+            }
+        }
         for (int i = 0; i < resultado.size(); i++) {
             for (int j = i + 1; j < resultado.size(); j++) {
                 LocalDate fecha1 = resultado.get(i).getTarea().getFecha();
@@ -343,6 +350,7 @@ public class Model {
         }
         return resultado;
     }
+
 
     public List<Cultivo> getConflictosRotacion(Cultivo cultivo) throws RepositoryException {
         ArrayList<Cultivo> conflictos = new ArrayList<>();
