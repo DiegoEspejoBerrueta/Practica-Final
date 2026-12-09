@@ -1,11 +1,16 @@
 package app;
 
+import controller.Controller;
+import model.BinaryRepository;
+import model.JSONBackupIO;
+import model.Model;
+import view.InteractiveView;
+
 public class App {
     public static void main(String[] args) {
         boolean guardarCadaOperacion = false;
         boolean ascii = false;
         boolean argumentosCorrectos = true;
-
         for (int i = 0; i < args.length; i++) {
             if (args[i].equals("--save")) {
                 if (i + 1 < args.length) {
@@ -27,8 +32,21 @@ public class App {
             }
         }
         if (!argumentosCorrectos) {
-            System.out.println("Uso: java -jar germina.jar [--save each|exit] [--ascii]");
+            System.out.println(
+                "Uso: java -jar germina.jar [--save each|exit] [--ascii]"
+            );
             return;
         }
+        BinaryRepository repositorio = new BinaryRepository();
+        JSONBackupIO exportador = new JSONBackupIO();
+        Model modelo = new Model(
+            repositorio,
+            exportador,
+            guardarCadaOperacion
+        );
+        InteractiveView vista = new InteractiveView(ascii);
+        Controller controlador = new Controller(modelo, vista);
+        vista.setControlador(controlador);
+        controlador.iniciar();
     }
 }
