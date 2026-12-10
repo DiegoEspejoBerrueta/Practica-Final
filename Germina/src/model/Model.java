@@ -228,9 +228,13 @@ public class Model {
         for (Tarea t : original.getTareas()) {
             if (t.getId().equals(tarea.getId())) {
                 t.setCompletada(!t.isCompletada());
-                if (t.getTipo() == TipoTarea.COSECHA) {
-                    original.setCosechado(t.isCompletada());
+                boolean cosechaCompletada = false;
+                for (Tarea otra : original.getTareas()) {
+                    if (otra.getTipo() == TipoTarea.COSECHA && otra.isCompletada()) {
+                        cosechaCompletada = true;
+                    }
                 }
+                original.setCosechado(cosechaCompletada);
                 repositorio.modificarCultivo(original);
                 guardarSiCorresponde();
                 return;

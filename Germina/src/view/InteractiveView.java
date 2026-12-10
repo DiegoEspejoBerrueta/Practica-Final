@@ -284,6 +284,7 @@ public class InteractiveView extends BaseView {
         System.out.println("Familia: " + cultivo.getFamilia());
         System.out.println("Bancal: " + cultivo.getBancal());
         System.out.println("Fecha de siembra: " + cultivo.getFechaSiembra());
+        System.out.println("Fecha prevista de cosecha: " + cultivo.getFechaCosecha());
         System.out.println("Días hasta cosecha: " + cultivo.getDiasHastaCosecha());
         System.out.println("Riego cada: " + cultivo.getRiegoCadaDias() + " días");
         System.out.println("Estado: " + controlador.getEstadoCultivo(cultivo));

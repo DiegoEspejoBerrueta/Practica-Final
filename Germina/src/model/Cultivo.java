@@ -64,6 +64,10 @@ public class Cultivo implements Serializable {
     public LocalDate getFechaSiembra() {
         return fechaSiembra;
     }
+    
+    public LocalDate getFechaCosecha() {
+        return fechaSiembra.plusDays(diasHastaCosecha);
+    }
 
     public int getDiasHastaCosecha() {
         return diasHastaCosecha;
