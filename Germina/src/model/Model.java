@@ -47,11 +47,11 @@ public class Model {
         if (cultivo.getFechaSiembra() == null) {
             throw new IllegalArgumentException("La fecha de siembra es obligatoria.");
         }
-        if (cultivo.getDiasHastaCosecha() <= 0) {
-            throw new IllegalArgumentException("Los días hasta la cosecha deben ser positivos.");
+        if (cultivo.getDiasHastaCosecha() < 1 || cultivo.getDiasHastaCosecha() > 730) {
+            throw new IllegalArgumentException("Los días hasta la cosecha deben estar entre 1 y 730.");
         }
-        if (cultivo.getRiegoCadaDias() <= 0) {
-            throw new IllegalArgumentException("La frecuencia de riego debe ser positiva.");
+        if (cultivo.getRiegoCadaDias() < 1 || cultivo.getRiegoCadaDias() > cultivo.getDiasHastaCosecha()) {
+            throw new IllegalArgumentException("La frecuencia de riego debe estar entre 1 y los días hasta la cosecha.");
         }
         cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
         generarTareasAutomaticas(cultivo);
@@ -83,8 +83,11 @@ public class Model {
         if (cultivo.getFechaSiembra() == null) {
             throw new IllegalArgumentException("La fecha de siembra es obligatoria.");
         }
-        if (cultivo.getDiasHastaCosecha() <= 0 || cultivo.getRiegoCadaDias() <= 0) {
-            throw new IllegalArgumentException("Los días hasta la cosecha y la frecuencia de riego deben ser positivos.");
+        if (cultivo.getDiasHastaCosecha() < 1 || cultivo.getDiasHastaCosecha() > 730) {
+            throw new IllegalArgumentException("Los días hasta la cosecha deben estar entre 1 y 730.");
+        }
+        if (cultivo.getRiegoCadaDias() < 1 || cultivo.getRiegoCadaDias() > cultivo.getDiasHastaCosecha()) {
+            throw new IllegalArgumentException("La frecuencia de riego debe estar entre 1 y los días hasta la cosecha.");
         }
         Cultivo anterior = buscarCultivoPorId(cultivo);
         if (anterior == null) {
@@ -112,7 +115,6 @@ public class Model {
         guardarSiCorresponde();
     }
 
-
     private void generarTareasAutomaticas(Cultivo cultivo) {
         if (cultivo.getTareas() == null) {
             cultivo.setTareas(new ArrayList<>());
@@ -120,38 +122,51 @@ public class Model {
         LocalDate siembra = cultivo.getFechaSiembra();
         LocalDate cosecha = siembra.plusDays(cultivo.getDiasHastaCosecha());
         int mitadCiclo = cultivo.getDiasHastaCosecha() / 2;
-
         // Siembra
-        cultivo.getTareas().add(new Tarea(TipoTarea.SIEMBRA, siembra, "Siembra de " + cultivo.getEspecie(), true));
-
+        cultivo.getTareas().add(new Tarea(TipoTarea.SIEMBRA,siembra,"Siembra de " + cultivo.getEspecie(),true));
+        // Riegos
         for (int dia = 1; dia < cultivo.getDiasHastaCosecha(); dia++) {
-            LocalDate fecha = siembra.plusDays(dia);
-
-            // Riego
             if (dia % cultivo.getRiegoCadaDias() == 0) {
-                cultivo.getTareas().add(new Tarea(TipoTarea.RIEGO, fecha, "Riego de " + cultivo.getEspecie(), true));
-            }
-
-            // Abonado
-            if (dia == mitadCiclo) {
-                cultivo.getTareas().add(new Tarea(TipoTarea.ABONADO, fecha, "Abonado de " + cultivo.getEspecie(), true));
+                LocalDate fecha = siembra.plusDays(dia);
+                cultivo.getTareas().add(new Tarea(TipoTarea.RIEGO,fecha,"Riego de " + cultivo.getEspecie(),true));
             }
         }
-
+        // Abonado
+        LocalDate fechaAbonado = siembra.plusDays(mitadCiclo);
+        cultivo.getTareas().add(new Tarea(TipoTarea.ABONADO,fechaAbonado,"Abonado de " + cultivo.getEspecie(),true));
         // Cosecha
-        cultivo.getTareas().add(new Tarea(TipoTarea.COSECHA, cosecha, "Cosecha de " + cultivo.getEspecie(), true));
+        cultivo.getTareas().add(new Tarea(TipoTarea.COSECHA,cosecha,"Cosecha de " + cultivo.getEspecie(),true));
     }
 
     private void regenerarTareasAutomaticas(Cultivo cultivo) {
         ArrayList<Tarea> tareasConservar = new ArrayList<>();
+        ArrayList<Tarea> tareasCompletadas = new ArrayList<>();
         for (Tarea tarea : cultivo.getTareas()) {
-            if (!tarea.isGenerada() || tarea.isCompletada()) {
+            if (!tarea.isGenerada()) {
                 tareasConservar.add(tarea);
+            } else if (tarea.isCompletada()) {
+                tareasConservar.add(tarea);
+                tareasCompletadas.add(tarea);
             }
         }
         cultivo.setTareas(tareasConservar);
         generarTareasAutomaticas(cultivo);
+        for (int i = 0; i < cultivo.getTareas().size(); i++) {
+            Tarea nueva = cultivo.getTareas().get(i);
+            if (nueva.isGenerada() && !nueva.isCompletada()) {
+                for (int j = 0; j < tareasCompletadas.size(); j++) {
+                    Tarea completada = tareasCompletadas.get(j);
+                    if (nueva.getTipo() == completada.getTipo()
+                            && nueva.getFecha().equals(completada.getFecha())) {
+                        cultivo.getTareas().remove(i);
+                        i--;
+                        break;
+                    }
+                }
+            }
+        }
     }
+
 
     private boolean hanCambiadoDatos(Cultivo anterior, Cultivo nuevo) {
         if (!Objects.equals(anterior.getEspecie(), nuevo.getEspecie())) {
