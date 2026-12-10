@@ -97,6 +97,10 @@ public class Controller {
         return modelo.getAgendaProximos7Dias();
     }
 
+    public ArrayList<TareaCultivo> getTareas(LocalDate desde,LocalDate hasta,String bancal,TipoTarea tipo) throws RepositoryException {
+        return modelo.getTareas(desde, hasta, bancal, tipo);
+    }
+
     public void finalizar() {
         try {
             modelo.guardarDatos();

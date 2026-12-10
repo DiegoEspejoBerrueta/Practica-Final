@@ -3,10 +3,6 @@
     "java.project.outputPath": "bin",
     "java.project.referencedLibraries": [
         "lib/**/*.jar"
-    ],
-    
-    "java.project.referencedLibraries": [
-        "lib/gson-2.13.2.jar"
     ]
 
 }

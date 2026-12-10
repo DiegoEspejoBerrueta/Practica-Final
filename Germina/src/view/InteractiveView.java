@@ -10,6 +10,10 @@ import model.TareaCultivo;
 import model.TipoTarea;
 import java.util.List;
 import model.Familia;
+import java.time.YearMonth;
+import java.time.DayOfWeek;
+import es.usal.progiii.calendar.ConsoleCalendar;
+import es.usal.progiii.calendar.EventStyle;
 
 public class InteractiveView extends BaseView {
     private Scanner teclado;
@@ -46,7 +50,7 @@ public class InteractiveView extends BaseView {
                     mostrarAgenda();
                     break;
                 case "3":
-                    mostrarMensaje("Calendario");
+                    menuCalendario();
                     break;
                 case "4":
                     mostrarMensaje("Exportar cultivos");
@@ -642,6 +646,204 @@ public class InteractiveView extends BaseView {
             mostrarError("No se ha podido mostrar la agenda: " + e.getMessage());
         }
     }
+
+
+    private void menuCalendario() {
+        int vista = 1; 
+        LocalDate fechaReferencia = LocalDate.now();
+        String bancalFiltro = null;
+        TipoTarea tipoFiltro = null;
+        boolean salir = false;
+        while (!salir) {
+            try {
+                dibujarCalendario(
+                    vista,
+                    fechaReferencia,
+                    bancalFiltro,
+                    tipoFiltro
+                );
+                System.out.println();
+                System.out.println("--- CALENDARIO ---");
+                System.out.println("1. Vista mensual");
+                System.out.println("2. Vista semanal");
+                System.out.println("3. Anterior");
+                System.out.println("4. Siguiente");
+                System.out.println("5. Ir a una fecha");
+                System.out.println("6. Volver a hoy");
+                System.out.println("7. Filtrar por bancal");
+                System.out.println("8. Filtrar por tipo de tarea");
+                System.out.println("9. Quitar filtros");
+                System.out.println("0. Volver al menú principal");
+                System.out.print("Opción: ");
+                String opcion = teclado.nextLine();
+                switch (opcion) {
+                    case "1":
+                        vista = 1;
+                        break;
+                    case "2":
+                        vista = 2;
+                        break;
+                    case "3":
+                        if (vista == 1) {
+                            fechaReferencia = fechaReferencia.minusMonths(1);
+                        } else {
+                            fechaReferencia = fechaReferencia.minusWeeks(1);
+                        }
+                        break;
+                    case "4":
+                        if (vista == 1) {
+                            fechaReferencia = fechaReferencia.plusMonths(1);
+                        } else {
+                            fechaReferencia = fechaReferencia.plusWeeks(1);
+                        }
+                        break;
+                    case "5":
+                        System.out.print("Introduce una fecha (AAAA-MM-DD): ");
+                        fechaReferencia = LocalDate.parse(teclado.nextLine());
+                        break;
+                    case "6":
+                        fechaReferencia = LocalDate.now();
+                        break;
+                    case "7":
+                        bancalFiltro = seleccionarBancalCalendario(bancalFiltro);
+                        break;
+                    case "8":
+                        tipoFiltro = seleccionarTipoCalendario(tipoFiltro);
+                        break;
+                    case "9":
+                        bancalFiltro = null;
+                        tipoFiltro = null;
+                        System.out.println("Se han eliminado los filtros.");
+                        break;
+                    case "0":
+                        salir = true;
+                        break;
+                    default:
+                        mostrarError("Opción no válida.");
+                        break;
+                }
+            } catch (Exception e) {
+                mostrarError("No se ha podido mostrar el calendario: " + e.getMessage());
+            }
+        }
+    }
+
+    private void dibujarCalendario(
+            int vista,
+            LocalDate fechaReferencia,
+            String bancalFiltro,
+            TipoTarea tipoFiltro) throws RepositoryException {
+
+        LocalDate desde;
+        LocalDate hasta;
+        if (vista == 1) {
+            YearMonth mes = YearMonth.from(fechaReferencia);
+            desde = mes.atDay(1);
+            hasta = mes.atEndOfMonth();
+        } else {
+            desde = fechaReferencia.with(DayOfWeek.MONDAY);
+            hasta = desde.plusDays(6);
+        }
+        ArrayList<TareaCultivo> tareas = controlador.getTareas(desde,hasta,bancalFiltro,tipoFiltro);
+        ConsoleCalendar calendario = new ConsoleCalendar();
+        calendario.setModoAscii(ascii);
+        calendario.setHoy(LocalDate.now());
+        String subtitulo = "Bancal: ";
+        if (bancalFiltro == null) {
+            subtitulo += "todos";
+        } else {
+            subtitulo += bancalFiltro;
+        }
+        subtitulo += " | Tipo: ";
+        if (tipoFiltro == null) {
+            subtitulo += "todos";
+        } else {
+            subtitulo += tipoFiltro;
+        }
+        calendario.setSubtitulo(subtitulo);
+        for (int i = 0; i < tareas.size(); i++) {
+            TareaCultivo elemento = tareas.get(i);
+            Cultivo cultivo = elemento.getCultivo();
+            Tarea tarea = elemento.getTarea();
+            String texto = tarea.getTipo() + " - " + cultivo.getEspecie() + " (" + cultivo.getBancal() + ")" + " - " + tarea.getDescripcion();
+            String estado = controlador.getEstadoTarea(tarea);
+            if (estado.equalsIgnoreCase("Completada")) {
+                calendario.agregarEvento(
+                    tarea.getFecha(),
+                    texto,
+                    EventStyle.COMPLETADO
+                );
+            } else if (estado.equalsIgnoreCase("Atrasada")) {
+                calendario.agregarEvento(tarea.getFecha(), texto,EventStyle.ATRASADO);
+            } else {
+                calendario.agregarEvento(tarea.getFecha(),texto,EventStyle.NORMAL);
+            }
+        }
+        if (vista == 1) {
+            calendario.imprimirMes(YearMonth.from(fechaReferencia));
+        } else {
+            calendario.imprimirSemana(fechaReferencia);
+        }
+    }
+
+    private String seleccionarBancalCalendario(String bancalActual) throws RepositoryException {
+        ArrayList<String> bancales = controlador.getBancales();
+        if (bancales.isEmpty()) {
+            System.out.println("No hay bancales registrados.");
+            return bancalActual;
+        }
+        System.out.println();
+        System.out.println("FILTRAR POR BANCAL");
+        for (int i = 0; i < bancales.size(); i++) {
+            System.out.println((i + 1) + ". " + bancales.get(i));
+        }
+        System.out.println("0. Quitar filtro de bancal");
+        System.out.print("Selecciona un bancal: ");
+        String opcion = teclado.nextLine();
+        if (opcion.equals("0")) {
+            return null;
+        }
+        int seleccion = Integer.parseInt(opcion);
+        if (seleccion < 1 || seleccion > bancales.size()) {
+            mostrarError("El bancal seleccionado no existe.");
+            return bancalActual;
+        }
+        return bancales.get(seleccion - 1);
+    }
+
+    private TipoTarea seleccionarTipoCalendario(TipoTarea tipoActual) {
+        System.out.println();
+        System.out.println("FILTRAR POR TIPO DE TAREA");
+        System.out.println("1. SIEMBRA");
+        System.out.println("2. RIEGO");
+        System.out.println("3. ABONADO");
+        System.out.println("4. TRATAMIENTO");
+        System.out.println("5. COSECHA");
+        System.out.println("6. OTRA");
+        System.out.println("0. Quitar filtro de tipo");
+        System.out.print("Selecciona un tipo: ");
+        String opcion = teclado.nextLine();
+        switch (opcion) {
+            case "1":
+                return TipoTarea.SIEMBRA;
+            case "2":
+                return TipoTarea.RIEGO;
+            case "3":
+                return TipoTarea.ABONADO;
+            case "4":
+                return TipoTarea.TRATAMIENTO;
+            case "5":
+                return TipoTarea.COSECHA;
+            case "6":
+                return TipoTarea.OTRA;
+            case "0":
+                return null;
+            default:
+                mostrarError("El tipo seleccionado no es válido.");
+                return tipoActual;
+        }
+    }
+
 
 
     @Override
