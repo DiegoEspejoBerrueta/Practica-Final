@@ -54,6 +54,10 @@ public class Model {
             throw new IllegalArgumentException("La frecuencia de riego debe estar entre 1 y los días hasta la cosecha.");
         }
         cultivo.setBancal(Cultivo.normalizarBancal(cultivo.getBancal()));
+        List<Cultivo> conflictos = getConflictosRotacion(cultivo);
+        if (!conflictos.isEmpty()) {
+            throw new IllegalArgumentException("Hay cultivos de la misma familia en este bancal plantados hace menos de 3 años.");
+        }
         generarTareasAutomaticas(cultivo);
         repositorio.agregarCultivo(cultivo);
         guardarSiCorresponde();
@@ -309,10 +313,10 @@ public class Model {
         ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
         for (Cultivo cultivo : cultivos) {
             if (bancal != null && !bancal.trim().isEmpty()) {
-                if (!cultivo.getBancal().equalsIgnoreCase(Cultivo.normalizarBancal(bancal))) {
-                    continue;
-                }
+            if (!Cultivo.normalizarBancal(cultivo.getBancal()).equals(Cultivo.normalizarBancal(bancal))) {
+                continue;
             }
+        }
             for (Tarea tarea : cultivo.getTareas()) {
                 if (desde != null && tarea.getFecha().isBefore(desde)) {
                     continue;
@@ -351,7 +355,7 @@ public class Model {
         ArrayList<Cultivo> cultivos = repositorio.getTodosLosCultivos();
         for (Cultivo cultivo : cultivos) {
             for (Tarea tarea : cultivo.getTareas()) {
-                if (!tarea.isCompletada() && !tarea.getFecha().isAfter(ultimoDia)) {
+                if (!tarea.isCompletada() && !tarea.getFecha().isBefore(hoy) && !tarea.getFecha().isAfter(ultimoDia)) {
                     resultado.add(new TareaCultivo(cultivo, tarea));
                 }
             }
@@ -369,14 +373,14 @@ public class Model {
         }
         return resultado;
     }
-
-
+    
     public List<Cultivo> getConflictosRotacion(Cultivo cultivo) throws RepositoryException {
         ArrayList<Cultivo> conflictos = new ArrayList<>();
         if (cultivo == null) {
             throw new IllegalArgumentException("El cultivo no puede ser nulo.");
         }
-        if (cultivo.getFamilia() == null || cultivo.getBancal() == null || cultivo.getFechaSiembra() == null) {
+        if (cultivo.getFamilia() == null || cultivo.getBancal() == null
+                || cultivo.getFechaSiembra() == null) {
             throw new IllegalArgumentException("La familia, el bancal y la fecha son obligatorios.");
         }
         if (cultivo.getFamilia() == Familia.OTRAS) {
@@ -384,11 +388,13 @@ public class Model {
         }
         List<Cultivo> cultivos = repositorio.getTodosLosCultivos();
         LocalDate fechaNueva = cultivo.getFechaSiembra();
+        String bancalNuevo = Cultivo.normalizarBancal(cultivo.getBancal());
         for (Cultivo c : cultivos) {
             if (c.getId().equals(cultivo.getId())) {
                 continue;
             }
-            if (c.getFamilia() == cultivo.getFamilia() && c.getBancal().equals(cultivo.getBancal())) {
+            String bancalAnterior = Cultivo.normalizarBancal(c.getBancal());
+            if (c.getFamilia() == cultivo.getFamilia() && bancalAnterior.equals(bancalNuevo)) {
                 LocalDate fechaAnterior = c.getFechaSiembra();
                 if (fechaAnterior.isAfter(fechaNueva.minusYears(3)) && fechaAnterior.isBefore(fechaNueva.plusYears(3))) {
                     conflictos.add(c);
@@ -408,15 +414,22 @@ public class Model {
         ArrayList<Cultivo> existentes = repositorio.getTodosLosCultivos();
         ArrayList<Cultivo> resultado = new ArrayList<>();
         for (Cultivo nuevo : importados) {
+            if (nuevo == null) {
+                continue;
+            }
             boolean repetido = false;
             for (Cultivo existente : existentes) {
                 if (existente.getId().equals(nuevo.getId())) {
                     repetido = true;
+                    break;
                 }
             }
-            for (Cultivo añadido : resultado) {
-                if (añadido.getId().equals(nuevo.getId())) {
-                    repetido = true;
+            if (!repetido) {
+                for (Cultivo añadido : resultado) {
+                    if (añadido.getId().equals(nuevo.getId())) {
+                        repetido = true;
+                        break;
+                    }
                 }
             }
             if (!repetido) {
@@ -427,6 +440,7 @@ public class Model {
         guardarSiCorresponde();
         return resultado;
     }
+
 
     public ArrayList<Cultivo> getCultivosOrdenados() throws RepositoryException {
         ArrayList<Cultivo> cultivos = new ArrayList<>(repositorio.getTodosLosCultivos());

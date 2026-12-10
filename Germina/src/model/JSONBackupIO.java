@@ -26,10 +26,8 @@ public class JSONBackupIO implements IBackupIO {
     public void exportarCultivos(List<Cultivo> cultivos, String nombreFichero) throws BackupIOException {
         String ruta = System.getProperty("user.home");
         File fichero = new File(ruta, nombreFichero);
-        try {
-            FileWriter escritor = new FileWriter(fichero);
+        try (FileWriter escritor = new FileWriter(fichero)) {
             gson.toJson(cultivos, escritor);
-            escritor.close();
         } catch (IOException e) {
             throw new BackupIOException("Error al exportar los cultivos.");
         }
@@ -39,11 +37,9 @@ public class JSONBackupIO implements IBackupIO {
     public List<Cultivo> importarCultivos(String nombreFichero) throws BackupIOException {
         String ruta = System.getProperty("user.home");
         File fichero = new File(ruta, nombreFichero);
-        try {
-            FileReader lector = new FileReader(fichero);
+        try (FileReader lector = new FileReader(fichero)) {
             Type tipoLista = new TypeToken<List<Cultivo>>() {}.getType();
             List<Cultivo> cultivos = gson.fromJson(lector, tipoLista);
-            lector.close();
             if (cultivos == null) {
                 return new ArrayList<>();
             }

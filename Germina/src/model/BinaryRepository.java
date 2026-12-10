@@ -27,9 +27,9 @@ public class BinaryRepository implements IRepository {
             FileInputStream entrada = new FileInputStream(fichero);
             ObjectInputStream objetoEntrada = new ObjectInputStream(entrada);
             Object objeto = objetoEntrada.readObject();
+            cultivos = new ArrayList<>();
             if (objeto instanceof ArrayList<?>) {
                 ArrayList<?> lista = (ArrayList<?>) objeto;
-                cultivos = new ArrayList<>();
                 for (Object elemento : lista) {
                     if (elemento instanceof Cultivo) {
                         cultivos.add((Cultivo) elemento);
