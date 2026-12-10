@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import model.BackupIOException;
 import model.Cultivo;
 import model.Model;
 import model.RepositoryException;
@@ -99,6 +100,14 @@ public class Controller {
 
     public ArrayList<TareaCultivo> getTareas(LocalDate desde,LocalDate hasta,String bancal,TipoTarea tipo) throws RepositoryException {
         return modelo.getTareas(desde, hasta, bancal, tipo);
+    }
+
+    public void exportarCultivos(String nombreFichero) throws RepositoryException, BackupIOException {
+        modelo.exportarCultivos(nombreFichero);
+    }
+
+    public ArrayList<Cultivo> importarCultivos(String nombreFichero) throws RepositoryException, BackupIOException {
+        return modelo.importarCultivos(nombreFichero);
     }
 
     public void finalizar() {

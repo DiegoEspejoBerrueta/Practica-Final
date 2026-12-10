@@ -4,6 +4,7 @@ import java.util.Scanner;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import model.Cultivo;
+import model.BackupIOException;
 import model.RepositoryException;
 import model.Tarea;
 import model.TareaCultivo;
@@ -53,10 +54,10 @@ public class InteractiveView extends BaseView {
                     menuCalendario();
                     break;
                 case "4":
-                    mostrarMensaje("Exportar cultivos");
+                    exportarCultivos();
                     break;
                 case "5":
-                    mostrarMensaje("Importar cultivos");
+                    importarCultivos();
                     break;
                 case "q":
                     controlador.finalizar();
@@ -844,6 +845,59 @@ public class InteractiveView extends BaseView {
         }
     }
 
+    private void exportarCultivos() {
+        System.out.println();
+        System.out.println("EXPORTAR CULTIVOS");
+        System.out.println("-----------------");
+        System.out.print("Introduce el nombre del archivo: ");
+        String nombreFichero = teclado.nextLine().trim();
+        if (nombreFichero.isEmpty()) {
+            mostrarError("Debes introducir un nombre de archivo.");
+            return;
+        }
+        if (!nombreFichero.toLowerCase().endsWith(".json")) {
+            nombreFichero = nombreFichero + ".json";
+        }
+        try {
+            controlador.exportarCultivos(nombreFichero);
+            mostrarMensaje("Los cultivos se han exportado correctamente.");
+            mostrarMensaje("Archivo: " + nombreFichero);
+        } catch (RepositoryException e) {
+            mostrarError(e.getMessage());
+        } catch (BackupIOException e) {
+            mostrarError(e.getMessage());
+        }
+    }
+
+    private void importarCultivos() {
+        System.out.println();
+        System.out.println("IMPORTAR CULTIVOS");
+        System.out.println("-----------------");
+        System.out.print("Introduce el nombre del archivo: ");
+        String nombreFichero = teclado.nextLine().trim();
+        if (nombreFichero.isEmpty()) {
+            mostrarError("Debes introducir un nombre de archivo.");
+            return;
+        }
+        if (!nombreFichero.toLowerCase().endsWith(".json")) {
+            nombreFichero = nombreFichero + ".json";
+        }
+        System.out.print("¿Quieres importar los cultivos de este archivo? (s/n): ");
+        String confirmacion = teclado.nextLine();
+        if (!confirmacion.equalsIgnoreCase("s")) {
+            mostrarMensaje("Se ha cancelado la importación.");
+            return;
+        }
+        try {
+            ArrayList<Cultivo> importados = controlador.importarCultivos(nombreFichero);
+            mostrarMensaje("La importación ha finalizado.");
+            mostrarMensaje("Se han añadido " + importados.size() + " cultivos nuevos.");
+        } catch (RepositoryException e) {
+            mostrarError(e.getMessage());
+        } catch (BackupIOException e) {
+            mostrarError(e.getMessage());
+        }
+    }
 
 
     @Override

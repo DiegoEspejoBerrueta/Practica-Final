@@ -19,21 +19,25 @@ public class BinaryRepository implements IRepository {
 
     @Override
     public void cargar() throws RepositoryException {
-
         if (!fichero.exists()) {
             cultivos = new ArrayList<>();
             return;
         }
-
         try {
             FileInputStream entrada = new FileInputStream(fichero);
             ObjectInputStream objetoEntrada = new ObjectInputStream(entrada);
-
-            cultivos = (ArrayList<Cultivo>) objetoEntrada.readObject();
-
+            Object objeto = objetoEntrada.readObject();
+            if (objeto instanceof ArrayList<?>) {
+                ArrayList<?> lista = (ArrayList<?>) objeto;
+                cultivos = new ArrayList<>();
+                for (Object elemento : lista) {
+                    if (elemento instanceof Cultivo) {
+                        cultivos.add((Cultivo) elemento);
+                    }
+                }
+            }
             objetoEntrada.close();
             entrada.close();
-
         } catch (Exception e) {
             throw new RepositoryException("Error al cargar los datos.");
         }
@@ -41,16 +45,12 @@ public class BinaryRepository implements IRepository {
 
     @Override
     public void guardar() throws RepositoryException {
-
         try {
             FileOutputStream salida = new FileOutputStream(fichero);
             ObjectOutputStream objetoSalida = new ObjectOutputStream(salida);
-
             objetoSalida.writeObject(cultivos);
-
             objetoSalida.close();
             salida.close();
-
         } catch (Exception e) {
             throw new RepositoryException("Error al guardar los datos.");
         }
@@ -75,7 +75,6 @@ public class BinaryRepository implements IRepository {
                 return;
             }
         }
-
         throw new RepositoryException("No se ha encontrado el cultivo.");
     }
 
